@@ -4,6 +4,15 @@ A FiveM utility library with a rewritten interface built on HeroUI. It provides 
 
 This is a rewrite of [overextended/ox](https://github.com/overextended/ox) 3.43.2. The original project is licensed under LGPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
+## Screenshots
+
+| | |
+| --- | --- |
+| Notifications, progress bar and text UI<br>![Notifications, progress bar and text UI](.github/screenshots/feedback.jpg) | Radial menu<br>![Radial menu](.github/screenshots/radial.jpg) |
+| Context menu<br>![Context menu](.github/screenshots/context.jpg) | List menu<br>![List menu](.github/screenshots/list.jpg) |
+| Input dialog<br>![Input dialog](.github/screenshots/form.jpg) | Theme settings<br>![Theme settings](.github/screenshots/theme.jpg) |
+| Keybinds<br>![Keybinds](.github/screenshots/keybinds.jpg) | Skill check<br>![Skill check](.github/screenshots/skillcheck.jpg) |
+
 ## What's different
 
 - **Interface:** rebuilt with React and HeroUI, styled with Tailwind CSS.
