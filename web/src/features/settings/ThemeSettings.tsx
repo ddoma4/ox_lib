@@ -1,5 +1,5 @@
 import { Button, ColorSwatchPicker, Label, Modal, Slider, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog } from "../../components/Dialog";
 import { LibIcon } from "../../components/LibIcon";
 import { fetchNui, useNuiEvent } from "../../nui";
@@ -21,6 +21,13 @@ export function ThemeSettings() {
   const [saved, setSaved] = useState<Theme | null>(null);
 
   useNuiEvent("openTheme", (t) => { setTheme(t); setSaved(t); });
+
+  // Lets the interfaces of other resources follow along. Delayed, so that dragging a slider does not flood the game.
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => void fetchNui("previewTheme", theme), 50);
+    return () => clearTimeout(timer);
+  }, [saved, theme]);
 
   const change = (changes: Partial<Theme>) => setTheme({ ...theme, ...changes });
   const close = (save: boolean) => {

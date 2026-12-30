@@ -8,7 +8,7 @@ rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aw
 name 'ox_lib'
 author 'Overextended'
 description ''
-version '3.42.2'
+version '3.42.6'
 license 'LGPL-3.0-or-later'
 repository 'https://overextended.dev'
 
@@ -135,7 +135,7 @@ files {
     'locales/tr.json',
     'locales/zh-cn.json',
     'locales/zh-tw.json',
-    'web/build/assets/index-DgcSQ8jT.js',
+    'web/build/assets/index-Ch0X1BZM.js',
     'web/build/assets/index-UMenrzeC.css',
     'web/build/assets/inter-cyrillic-ext-wght-normal-BG0jYTdU.woff2',
     'web/build/assets/inter-cyrillic-wght-normal-D0yUc97B.woff2',

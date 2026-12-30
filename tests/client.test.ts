@@ -167,6 +167,18 @@ test("theme is validated, saved and broadcast", async () => {
   expect(JSON.parse(g.kvp.get("ox_theme")).radius).toBe(16);
 });
 
+test("other resources hear about previews, saves and cancels", async () => {
+  const heard: any[] = [];
+  g.host.on("ox_lib:themeChanged", (t: any) => heard.push(t));
+  await g.callback("previewTheme", { mode: "light", blur: 99 });
+  expect(heard.at(-1)).toEqual({ mode: "light", radius: 8, blur: 24, speed: 1 });
+  expect(g.export("getTheme").mode).toBe("dark");
+  await g.callback("closeTheme");
+  expect(heard.at(-1).mode).toBe("dark");
+  await g.callback("saveTheme", { mode: "light" });
+  expect(heard.at(-1).mode).toBe("light");
+});
+
 test("corrupt saved theme falls back to defaults", async () => {
   g = fakeFiveM("client", { GetResourceKvpString: (k: string) => (k === "ox_theme" ? "{not json" : null) });
   await tick();

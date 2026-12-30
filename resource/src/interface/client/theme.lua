@@ -41,6 +41,9 @@ local theme = sanitize(load('ox_theme'))
 ---@return OxTheme
 function lib.getTheme() return theme end
 
+---Tells other resources, so that their interfaces can follow. `ox_lib:themeChanged` also fires while the player tries out a theme.
+local function announce(value) TriggerEvent('ox_lib:themeChanged', value) end
+
 ---Changes and saves the player's theme. Fields that are left out keep their value.
 ---@param changes table
 function lib.setTheme(changes)
@@ -51,12 +54,14 @@ function lib.setTheme(changes)
     theme = sanitize(merged)
     SetResourceKvp('ox_theme', json.encode(theme))
     SendNUIMessage({ action = 'setTheme', data = theme })
+    announce(theme)
 end
 
 function lib.resetTheme()
     theme = table.clone(defaults)
     DeleteResourceKvp('ox_theme')
     SendNUIMessage({ action = 'setTheme', data = theme })
+    announce(theme)
 end
 
 function lib.openThemeSettings()
@@ -69,8 +74,15 @@ RegisterNUICallback('saveTheme', function(data, cb)
     if data then lib.setTheme(data) else lib.resetTheme() end
 end)
 
+RegisterNUICallback('previewTheme', function(data, cb)
+    cb(1)
+    announce(sanitize(data))
+end)
+
 RegisterNUICallback('closeTheme', function(_, cb)
     cb(1)
+    -- Ends the preview when the player cancels.
+    announce(theme)
     lib.resetNuiFocus()
 end)
 

@@ -176,6 +176,7 @@ export interface Callbacks {
   radialTransition: [undefined, boolean];
   skillCheckOver: [boolean, number];
   saveTheme: [Theme | false, number];
+  previewTheme: [Theme, number];
   closeTheme: [undefined, number];
   saveLayout: [Layout | false, number];
   rebindKey: [{ id: string; key?: string }, { ok: boolean; keybinds: Keybind[] }];
