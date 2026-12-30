@@ -15,18 +15,20 @@ RegisterCommand('ox_test', function()
         lib.notify({ title = 'Warning', description = 'This is a warning notification', type = 'warning' })
         lib.notify({ title = 'Error', description = 'This is an error notification', type = 'error' })
 
-        -- TextUI: hidden after 10 seconds at most
+        -- TextUI: shown now, force-hidden at the 10 second mark
+        local startedAt = GetGameTimer()
         lib.showTextUI('**[E]** ox_test textUI', { icon = 'hand' })
-        SetTimeout(TEXTUI_MAX_MS, function()
-            if lib.isTextUIOpen() then
-                lib.hideTextUI()
-            end
-        end)
 
         -- Progress: bar, then circle (each 2 seconds, cancellable)
         lib.progressBar({ label = 'Progress bar test', duration = 2000, canCancel = true })
         lib.progressCircle({ duration = 2000, position = 'middle', canCancel = true })
 
         lib.notify({ title = 'ox_test', description = 'Progress tests finished', type = 'success' })
+
+        -- Wait out the rest of the 10 seconds, then force the textUI closed
+        local remaining = TEXTUI_MAX_MS - (GetGameTimer() - startedAt)
+        if remaining > 0 then Wait(remaining) end
+        lib.hideTextUI()
+        SendNUIMessage({ action = 'textUiHide' })
     end)
 end, false)
