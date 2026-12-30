@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { contrastText, resolveColor } from "../utils/color";
 import type { Theme } from "../nui/schema";
 
-export const DEFAULT_THEME: Theme = { mode: "dark", accent: undefined, radius: 8, blur: 0, speed: 1 };
+export const DEFAULT_THEME: Theme = { mode: "dark", accent: undefined, radius: 8, speed: 1 };
 export const DEFAULT_ACCENT = "#0485f7";
 
 interface ThemeStore {
@@ -33,8 +33,6 @@ function apply({ theme, serverAccent }: ThemeStore) {
   root.style.setProperty("--accent", accent);
   root.style.setProperty("--accent-foreground", contrastText(accent));
   root.style.setProperty("--radius", `${theme.radius / 16}rem`);
-  root.style.setProperty("--ox-blur", `${theme.blur}px`);
-  root.style.setProperty("--ox-opacity", theme.blur > 0 ? "72%" : "100%");
   root.style.setProperty("--ox-duration", `${duration(theme.speed)}ms`);
   root.style.setProperty("--default-transition-duration", `${theme.speed > 0 ? 150 / theme.speed : 0}ms`);
   root.toggleAttribute("data-reduce-motion", theme.speed === 0);

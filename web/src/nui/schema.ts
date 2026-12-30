@@ -29,7 +29,6 @@ export const themeSchema = object({
   mode: z.enum(["dark", "light"]).catch("dark"),
   accent: opt(z.string().regex(/^#[0-9a-f]{6}$/i)).catch(undefined),
   radius: z.number().catch(8),
-  blur: z.number().catch(0),
   speed: z.number().catch(1),
 });
 export const layoutSchema = object({ notify: opt(point), progress: opt(point), textUi: opt(point) });

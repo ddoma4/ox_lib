@@ -81,8 +81,8 @@ function Option({ id, option }: { id: string; option: ContextOption }) {
   // A read-only entry is information, so it does not look or act like a button.
   const entry = option.readOnly
     ? details
-      ? <Tooltip.Trigger className={cn(box, "bg-surface-secondary/60")}>{content}</Tooltip.Trigger>
-      : <div className={cn(box, "bg-surface-secondary/60")}>{content}</div>
+      ? <Tooltip.Trigger className={cn(box, "bg-surface-secondary")}>{content}</Tooltip.Trigger>
+      : <div className={cn(box, "bg-surface-secondary")}>{content}</div>
     : <Button variant="tertiary" className={box} isDisabled={!!option.disabled} onPress={press}>{content}</Button>;
 
   if (!details) return entry;

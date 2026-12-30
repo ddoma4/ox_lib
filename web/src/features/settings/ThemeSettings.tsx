@@ -11,7 +11,6 @@ const ACCENTS = [DEFAULT_ACCENT, "#7c5cff", "#d946ef", "#e5484d", "#f76b15", "#e
 
 const SLIDERS = [
   { key: "radius", label: "Corner radius", min: 0, max: 16, step: 1, unit: "px" },
-  { key: "blur", label: "Background blur", min: 0, max: 24, step: 1, unit: "px" },
   { key: "speed", label: "Animation speed", min: 0, max: 2, step: 0.25, unit: "x" },
 ] as const;
 

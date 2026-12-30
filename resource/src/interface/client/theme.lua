@@ -8,11 +8,10 @@
 ---@field mode 'dark' | 'light'
 ---@field accent? string Hex colour. Defaults to the ox:primaryColor convar.
 ---@field radius number Base radius in pixels, 0 to 16.
----@field blur number Backdrop blur in pixels, 0 to 24.
 ---@field speed number Animation speed, 0 (off) to 2.
 
-local defaults = { mode = 'dark', radius = 8, blur = 0, speed = 1 }
-local limits = { radius = { 0, 16 }, blur = { 0, 24 }, speed = { 0, 2 } }
+local defaults = { mode = 'dark', radius = 8, speed = 1 }
+local limits = { radius = { 0, 16 }, speed = { 0, 2 } }
 
 local function load(key)
     local value = GetResourceKvpString(key)

@@ -41,17 +41,15 @@ textarea {
   user-select: text;
 }
 
-/* Floating panel: follows the theme's blur setting. */
+/* Floating panel. */
 @utility ox-panel {
-  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  background-color: var(--overlay);
   color: var(--overlay-foreground);
   box-shadow: var(--overlay-shadow);
-  backdrop-filter: blur(var(--ox-blur));
 }
 
 .modal__dialog {
-  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
-  backdrop-filter: blur(var(--ox-blur));
+  background-color: var(--overlay);
 }
 
 .ox-presence {

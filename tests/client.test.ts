@@ -23,7 +23,7 @@ test("init sends the locale, getConfig sends theme and layout", async () => {
   expect(await g.callback("init")).toBe(1);
   expect(g.last("setLocale").ui.confirm).toBe("Confirm");
   const c = await g.callback("getConfig");
-  expect(c).toMatchObject({ primaryColor: "blue", primaryShade: 8, theme: { mode: "dark", radius: 8, blur: 0, speed: 1 }, layout: [] });
+  expect(c).toMatchObject({ primaryColor: "blue", primaryShade: 8, theme: { mode: "dark", radius: 8, speed: 1 }, layout: [] });
 });
 
 test("alert dialog: focus, await, result, and a second call is refused while open", async () => {
@@ -163,15 +163,15 @@ test("notify applies the saved position and does not change the caller's table",
 
 test("theme is validated, saved and broadcast", async () => {
   await g.callback("saveTheme", { accent: "#ff0000", radius: 99, mode: "purple", speed: 0 });
-  expect(g.last("setTheme")).toEqual({ mode: "dark", accent: "#ff0000", radius: 16, blur: 0, speed: 0 });
+  expect(g.last("setTheme")).toEqual({ mode: "dark", accent: "#ff0000", radius: 16, speed: 0 });
   expect(JSON.parse(g.kvp.get("ox_theme")).radius).toBe(16);
 });
 
 test("other resources hear about previews, saves and cancels", async () => {
   const heard: any[] = [];
   g.host.on("ox_lib:themeChanged", (t: any) => heard.push(t));
-  await g.callback("previewTheme", { mode: "light", blur: 99 });
-  expect(heard.at(-1)).toEqual({ mode: "light", radius: 8, blur: 24, speed: 1 });
+  await g.callback("previewTheme", { mode: "light", radius: 99 });
+  expect(heard.at(-1)).toEqual({ mode: "light", radius: 16, speed: 1 });
   expect(g.export("getTheme").mode).toBe("dark");
   await g.callback("closeTheme");
   expect(heard.at(-1).mode).toBe("dark");
@@ -183,7 +183,7 @@ test("corrupt saved theme falls back to defaults", async () => {
   g = fakeFiveM("client", { GetResourceKvpString: (k: string) => (k === "ox_theme" ? "{not json" : null) });
   await tick();
   expect(g.errors).toEqual([]);
-  expect(g.export("getTheme")).toEqual({ mode: "dark", radius: 8, blur: 0, speed: 1 });
+  expect(g.export("getTheme")).toEqual({ mode: "dark", radius: 8, speed: 1 });
 });
 
 test("layout ignores unknown elements and clamps", async () => {
