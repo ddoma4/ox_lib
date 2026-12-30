@@ -1,0 +1,10 @@
+node_modules
+dist
+resource/client.js
+resource/server.js
+web/build
+.DS_Store
+._*
+ox.db
+ox.db-shm
+ox.db-wal

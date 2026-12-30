@@ -1,0 +1,9 @@
+{
+  "name": "ox_lib UI mockups",
+  "id": "ox-lib-ui-mockups",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

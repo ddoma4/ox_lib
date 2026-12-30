@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-ext-400.css";
+@import "@fontsource/poppins/latin-ext-500.css";
+@import "@fontsource/poppins/latin-ext-600.css";
+@import "@fontsource/poppins/latin-ext-700.css";
+/* Poppins has no Greek or Cyrillic letters: those come from Inter. */
+@import "@fontsource-variable/inter";
+@import "@fortawesome/fontawesome-svg-core/styles.css";
+
+@theme {
+  --font-sans: "Poppins", "Inter Variable", system-ui, sans-serif;
+}
+
+/*
+ * The game draws this page in an iframe. A `color-scheme` that differs from the
+ * parent makes Chromium paint an opaque canvas over the game, so it stays normal
+ * and controls that need it set their own.
+ */
+html,
+body {
+  color-scheme: normal !important;
+  background: transparent !important;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* Floating panel: follows the theme's blur setting. */
+@utility ox-panel {
+  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  color: var(--overlay-foreground);
+  box-shadow: var(--overlay-shadow);
+  backdrop-filter: blur(var(--ox-blur));
+}
+
+.modal__dialog {
+  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  backdrop-filter: blur(var(--ox-blur));
+}
+
+.ox-presence {
+  animation: ox-in var(--ox-duration) ease-out;
+}
+.ox-presence[data-state="closed"] {
+  animation: ox-in var(--ox-duration) ease-in reverse forwards;
+}
+@keyframes ox-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.ox-toast {
+  animation: ox-toast-in var(--ox-duration) ease-out;
+}
+.ox-toast[data-leaving] {
+  animation: ox-toast-out var(--ox-duration) ease-in forwards;
+}
+@keyframes ox-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--ox-from, -1rem);
+  }
+}
+@keyframes ox-toast-out {
+  to {
+    opacity: 0;
+    translate: var(--ox-to, 2rem) 0;
+  }
+}
+@keyframes ox-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: var(--ox-ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ox-presence,
+  .ox-toast {
+    animation-duration: 1ms;
+  }
+}
