@@ -6,11 +6,11 @@ games { 'rdr3', 'gta5' }
 rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'
 
 name 'ox_lib'
-author 'Overextended x ddoma4'
-description 'FiveM utility library with a HeroUI interface'
+author 'Overextended'
+description ''
 version '3.42.2'
 license 'LGPL-3.0-or-later'
-repository 'https://github.com/ddoma4/ox_lib'
+repository 'https://overextended.dev'
 
 provide 'ox'
 
@@ -154,5 +154,6 @@ files {
     'web/build/assets/poppins-latin-ext-600-normal-Dx9-996d.woff2',
     'web/build/assets/poppins-latin-ext-700-normal-C_0d3St-.woff2',
     'web/build/favicon.svg',
+    'web/build/icons.svg',
     'web/build/index.html',
 }
