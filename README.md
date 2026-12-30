@@ -2,7 +2,7 @@
 
 A FiveM utility library with a rewritten interface built on HeroUI. It provides the same Lua API as ox_lib, plus text and image drawing functions and a Figma plugin for the UI screens.
 
-This is a rewrite of [overextended/ox](https://github.com/overextended/ox). The original project is licensed under LGPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+This is a rewrite of [overextended/ox](https://github.com/overextended/ox) 3.43.2. The original project is licensed under LGPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 ## What's different
 
