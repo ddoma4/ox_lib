@@ -165,6 +165,12 @@ const isPlain = (v: object) => {
   return p === null || p === Object.prototype || (Object.getPrototypeOf(p) === null && p.constructor?.name === "Object");
 };
 
+/** FiveM has no JavaScript decoder for Lua's vector2, vector3, vector4 and quat (types 20 to 23), so they arrive as raw floats. */
+const readVector = ({ buffer, type }: { buffer: Uint8Array; type: number }) => {
+  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  return new Vec(Array.from({ length: buffer.byteLength / 4 }, (_, i) => view.getFloat32(i * 4, true)), type === 23);
+};
+
 /** `msgpack`: integer keys arrive as numeric strings and are restored; JSON keys stay strings. */
 export function toLua(v: any, msgpack = true): Value {
   if (v === null || v === undefined) return undefined;
@@ -172,11 +178,12 @@ export function toLua(v: any, msgpack = true): Value {
   if (typeof v !== "object" || v instanceof LuaTable || v instanceof Vec) return v;
   if (Array.isArray(v)) {
     const t = new LuaTable(v.map((x) => toLua(x, msgpack)));
-    // Vectors from Lua resources arrive as bare arrays: let .x/.y/.z/.w work on them.
+    // Vectors from JavaScript resources and natives are bare arrays: let .x/.y/.z/.w work on them.
     if (v.length >= 2 && v.length <= 4 && v.every((x) => typeof x === "number")) t.mt = vectorLike;
     return t;
   }
   if (v instanceof Map) return new LuaTable([], [...v].map(([k, x]) => [toLua(k, msgpack), toLua(x, msgpack)]));
+  if (v.type >= 20 && v.type <= 23 && ArrayBuffer.isView(v.buffer)) return readVector(v as any);
   if (!isPlain(v)) return v;
   const t = new LuaTable();
   for (const k of Object.keys(v)) t.set(msgpack && /^(0|-?[1-9]\d{0,14})$/.test(k) ? Number(k) : k, toLua(v[k], msgpack));

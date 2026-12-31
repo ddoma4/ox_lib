@@ -322,6 +322,19 @@ test("world drawings are placed, sent only when they move, scaled and hidden out
   expect(sent()[1]).toEqual({ id });
 });
 
+test("vectors from Lua resources arrive as raw floats", async () => {
+  const seen: number[][] = [];
+  g = fakeFiveM("client", camera({ GetScreenCoordFromWorldCoord: (...at: number[]) => { seen.push(at); return [true, 0.5, 0.5]; } }));
+  await tick();
+  // What FiveM makes of vec3(0.0, 0.0, 1.5), at an offset in a bigger buffer as msgpack leaves it.
+  const bytes = new Uint8Array(16);
+  [0, 0, 1.5].forEach((n, i) => new DataView(bytes.buffer).setFloat32(4 + i * 4, n, true));
+  g.export("drawText", { text: "Admin", entity: 5, offset: { buffer: bytes.subarray(4), type: 21 } });
+  await tick(40);
+  expect(seen[0]).toEqual([0, 6, 1.5]);
+  expect(g.errors).toEqual([]);
+});
+
 test("a drawing goes away with its entity, and the thread stops", async () => {
   let alive = true;
   g = fakeFiveM("client", camera({ DoesEntityExist: () => alive }));
