@@ -7,11 +7,36 @@
     "confirm": "Confirm",
     "more": "More...",
     "settings": {
-      "locale": "Change locale",
+      "locale": "Language",
       "locale_description": "Current language: ${language} (%s)",
       "notification_audio": "Notification audio",
       "notification_position": "Notification position",
-      "theme_color": "Theme colour"
+      "theme_color": "Theme colour",
+      "title": "Settings",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "layout": "Layout",
+      "keybinds": "Keybinds",
+      "commands": "Commands",
+      "radius": "Corner radius",
+      "speed": "Animation speed",
+      "off": "Off",
+      "reset": "Reset",
+      "save": "Save",
+      "layout_description": "Move notifications, progress bars and the text UI to where you want them.",
+      "layout_edit": "Edit layout",
+      "layout_hint": "Drag each element to where you want it.",
+      "progress": "Progress",
+      "text_ui": "Text UI",
+      "search": "Search",
+      "empty": "Nothing found",
+      "press_key": "Press a key",
+      "no_key": "None",
+      "key_shared": "Another action uses this key",
+      "key_invalid": "That key cannot be used. Try a letter, number or function key.",
+      "key_reset": "Restore the default key",
+      "restricted": "Restricted",
+      "example": "Notifications show up here"
     },
     "position": {
       "bottom": "Bottom",
@@ -61,5 +86,5 @@
   "txadmin_warn": "You have been warned by %s",
   "txadmin_warn_content": "%s  \nAction ID: %s",
   "txadmin_scheduledrestart": "Scheduled Restart",
-  "open_keybinds": "Open keybind menu"
+  "open_keybinds": "Open the ox_lib settings"
 }

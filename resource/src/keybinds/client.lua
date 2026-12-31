@@ -96,7 +96,8 @@ local function getCurrentKey(data)
     return label and label:sub(1, 2) == 't_' and label:sub(3) or data.defaultKey
 end
 
-local function getEntries()
+---Every ox_lib keybind, with the key that the player uses for it.
+function lib.getKeybinds()
     local entries = {}
 
     for id, data in pairs(keybinds) do
@@ -117,16 +118,8 @@ local function getEntries()
     return entries
 end
 
----Opens the searchable list of every ox_lib keybind and command.
-function lib.openKeybinds()
-    local ok, commands = pcall(lib.callback.await, 'ox_lib:getCommands', false)
-
-    lib.setNuiFocus(false)
-    SendNUIMessage({
-        action = 'openKeybinds',
-        data = { keybinds = getEntries(), commands = ok and commands or {} }
-    })
-end
+---Opens the settings on the searchable list of every ox_lib keybind.
+function lib.openKeybinds() lib.openSettings('keybinds') end
 
 ---@param id string
 ---@param key? string Leave out to restore the default.
@@ -151,15 +144,8 @@ end
 
 RegisterNUICallback('rebindKey', function(data, cb)
     local ok = lib.rebindKey(data.id, data.key)
-    cb({ ok = ok, keybinds = getEntries() })
+    cb({ ok = ok, keybinds = lib.getKeybinds() })
 end)
-
-RegisterNUICallback('closeKeybinds', function(_, cb)
-    cb(1)
-    lib.resetNuiFocus()
-end)
-
-RegisterCommand('ox_keybinds', function() lib.openKeybinds() end)
 
 if cache.game == 'fivem' then
     lib.addKeybind({

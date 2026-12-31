@@ -276,10 +276,9 @@ const SCREENS = [
   ["Appearance", (add) => {
     add(backdrop());
     const w = 336, swatches = ["#0485f7", "#7c5cff", "#d946ef", "#e5484d", "#f76b15", "#e2a336", "#30a46c", "#12a594"];
-    const mode = (l, i, on) => row(l, { fill: on ? "accent/0.15" : undefined, radius: 18, pad: [8, 14], gap: 8 }, icon(i, 14, on ? "accent" : "muted"), text(l, { weight: "Medium", color: on ? "accent" : "muted" }));
-    add(at(dialog("Appearance", 384, "Appearance", [between("Mode", {}, text("Mode", { weight: "Medium" }), row("Toggle", { fill: "default", radius: 18 }, mode("Dark", "moon", true), mode("Light", "sun", false))),
+    add(at(dialog("Appearance", 384, "Appearance", [
       col("Accent", { gap: 10 }, text("Accent colour", { weight: "Medium" }), row("Swatches", { gap: 10 }, ...swatches.map((c, i) => row(c, { fill: c, radius: 14, w: 28, h: 28, justify: "CENTER" }, i === 0 && icon("check", 11, "#ffffff"))))),
-      slider("Corner radius", "8px", 54, w), slider("Background blur", "0px", 0, w), slider("Animation speed", "1x", 54, w)],
+      slider("Corner radius", "8px", 54, w), slider("Animation speed", "1x", 54, w)],
       fill(row("Footer", { justify: "SPACE_BETWEEN" }, use("Button/Ghost", "Reset"), row("Actions", { gap: 8 }, use("Button/Tertiary", "Cancel"), use("Button/Primary", "Save"))))), ...C));
   }],
   ["Layout editor", (add) => {

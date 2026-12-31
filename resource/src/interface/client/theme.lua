@@ -5,7 +5,7 @@
 ]]
 
 ---@class OxTheme
----@field mode 'dark' | 'light'
+---@field mode 'dark' There is no light mode. Other resources still read this.
 ---@field accent? string Hex colour. Defaults to the ox:primaryColor convar.
 ---@field radius number Base radius in pixels, 0 to 16.
 ---@field speed number Animation speed, 0 (off) to 2.
@@ -24,7 +24,6 @@ end
 local function sanitize(data)
     local theme = table.clone(defaults)
 
-    if data.mode == 'light' or data.mode == 'dark' then theme.mode = data.mode end
     if type(data.accent) == 'string' and data.accent:match('^#%x%x%x%x%x%x$') then theme.accent = data.accent end
 
     for key, range in pairs(limits) do
@@ -35,7 +34,11 @@ local function sanitize(data)
     return theme
 end
 
-local theme = sanitize(load('ox_theme'))
+local saved = load('ox_theme')
+local theme = sanitize(saved)
+
+-- Other resources read this too, and would stay light.
+if saved.mode == 'light' then SetResourceKvp('ox_theme', json.encode(theme)) end
 
 ---@return OxTheme
 function lib.getTheme() return theme end
@@ -63,10 +66,7 @@ function lib.resetTheme()
     announce(theme)
 end
 
-function lib.openThemeSettings()
-    lib.setNuiFocus(false)
-    SendNUIMessage({ action = 'openTheme', data = theme })
-end
+function lib.openThemeSettings() lib.openSettings('appearance') end
 
 RegisterNUICallback('saveTheme', function(data, cb)
     cb(1)
@@ -76,13 +76,6 @@ end)
 RegisterNUICallback('previewTheme', function(data, cb)
     cb(1)
     announce(sanitize(data))
-end)
-
-RegisterNUICallback('closeTheme', function(_, cb)
-    cb(1)
-    -- Ends the preview when the player cancels.
-    announce(theme)
-    lib.resetNuiFocus()
 end)
 
 -- Layout: positions are the element's centre, as a fraction of the screen.
@@ -108,6 +101,13 @@ local layout = sanitizeLayout(load('ox_layout'))
 ---@return table<'notify' | 'progress' | 'textUi', { x: number, y: number }>
 function lib.getLayout() return layout end
 
+local function storeLayout(data)
+    layout = sanitizeLayout(data)
+    SetResourceKvp('ox_layout', json.encode(layout))
+end
+
+local isFromSettings = false
+
 ---Lets the player drag notifications, progress and text UI to a new place.
 function lib.editLayout()
     lib.setNuiFocus(false)
@@ -118,11 +118,31 @@ RegisterNUICallback('saveLayout', function(data, cb)
     cb(1)
     lib.resetNuiFocus()
 
-    if not data then return end
+    if data then storeLayout(data) end
 
-    layout = sanitizeLayout(data)
-    SetResourceKvp('ox_layout', json.encode(layout))
+    if isFromSettings then
+        isFromSettings = false
+        lib.openSettings('layout')
+    end
 end)
 
-RegisterCommand('ox_theme', function() lib.openThemeSettings() end)
-RegisterCommand('ox_layout', function() lib.editLayout() end)
+RegisterNUICallback('openLayout', function(_, cb)
+    cb(1)
+    isFromSettings = true
+    lib.editLayout()
+end)
+
+---Puts one element back in its usual place, or all of them.
+RegisterNUICallback('resetLayout', function(id, cb)
+    cb(1)
+
+    local kept = {}
+
+    if id then
+        for key, position in pairs(layout) do
+            if key ~= id then kept[key] = position end
+        end
+    end
+
+    storeLayout(kept)
+end)

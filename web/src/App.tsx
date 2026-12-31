@@ -5,13 +5,12 @@ import { DebugOverlay } from "./features/debug/DebugOverlay";
 import { AlertDialog } from "./features/dialog/AlertDialog";
 import { Draws } from "./features/draw/Draws";
 import { InputDialog } from "./features/dialog/InputDialog";
-import { Keybinds } from "./features/keybinds/Keybinds";
 import { LayoutEditor } from "./features/layout/LayoutEditor";
 import { ListMenu } from "./features/menu/ListMenu";
 import { Notifications } from "./features/notify/Notifications";
 import { CircularProgress, LinearProgress } from "./features/progress/Progress";
 import { RadialMenu } from "./features/radial/RadialMenu";
-import { ThemeSettings } from "./features/settings/ThemeSettings";
+import { Settings } from "./features/settings/Settings";
 import { SkillCheck } from "./features/skillcheck/SkillCheck";
 import { TextUI } from "./features/textui/TextUI";
 import { fetchNui, useNuiEvent } from "./nui";
@@ -63,8 +62,7 @@ export function App() {
       <SkillCheck />
       <AlertDialog />
       <InputDialog />
-      <ThemeSettings />
-      <Keybinds />
+      <Settings />
       <Notifications />
       <LayoutEditor />
       <DebugOverlay />

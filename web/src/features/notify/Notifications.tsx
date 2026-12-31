@@ -53,7 +53,7 @@ export function Notifications() {
     : [...new Set(toasts.map((t) => t.place))].map((place) => ({ place, list: toasts.filter((t) => t.place === place) }));
 
   return groups.map(({ place, list }) => (
-    <Movable key={place} id="notify" className={cn("z-[60] flex-col gap-2 p-4", PLACES[place])}>
+    <Movable key={place} id="notify" className={cn("flex-col gap-2 p-4", PLACES[place])}>
       <div role="status" aria-live="polite" className={cn("flex gap-2", place.startsWith("bottom") ? "flex-col-reverse" : "flex-col")}>
         {list.map((t) => <Notification key={t.key} toast={t} onDone={() => remove(t.key)} />)}
       </div>

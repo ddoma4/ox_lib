@@ -53,70 +53,57 @@ local function set(key, value)
     return true
 end
 
-RegisterCommand('ox_lib', function()
-    local inputSettings = {
-        {
-            type = 'checkbox',
-            label = locale('ui.settings.notification_audio'),
-            checked = settings.notification_audio,
-        },
-        {
-            type = 'select',
-            label = locale('ui.settings.notification_position'),
-            options = {
-                { label = locale('ui.position.top-right'),    value = 'top-right' },
-                { label = locale('ui.position.top'),          value = 'top' },
-                { label = locale('ui.position.top-left'),     value = 'top-left' },
-                { label = locale('ui.position.center-right'), value = 'center-right' },
-                { label = locale('ui.position.center-left'),  value = 'center-left' },
-                { label = locale('ui.position.bottom-right'), value = 'bottom-right' },
-                { label = locale('ui.position.bottom'),       value = 'bottom' },
-                { label = locale('ui.position.bottom-left'),  value = 'bottom-left' },
-            },
-            default = settings.notification_position,
-            required = true,
-            icon = 'message',
-        },
-        {
-            type = 'select',
-            label = locale('ui.settings.theme_color'),
-            options = {
-                { label = locale('ui.colors.blue'),   value = '#0485f7' },
-                { label = locale('ui.colors.red'),    value = '#e5484d' },
-                { label = locale('ui.colors.yellow'), value = '#e2a336' },
-                { label = locale('ui.colors.teal'),   value = '#12a594' },
-            },
-            default = lib.getTheme().accent,
-            clearable = true,
-            icon = 'fill',
-        },
-    }
+local positions = {
+    ['top-left'] = true, top = true, ['top-right'] = true, ['center-left'] = true,
+    ['center-right'] = true, ['bottom-left'] = true, bottom = true, ['bottom-right'] = true,
+}
 
-    if userLocales then
-        table.insert(inputSettings,
-            {
-                type = 'select',
-                label = locale('ui.settings.locale'),
-                searchable = true,
-                description = locale('ui.settings.locale_description', settings.locale),
-                options = GlobalState['ox_lib:locales'],
-                default = settings.locale,
-                required = true,
-                icon = 'book',
-            })
+local function hasLocale(key)
+    return type(key) == 'string' and key:match('^[%w-]+$') and LoadResourceFile(cache.resource, ('locales/%s.json'):format(key)) ~= nil
+end
+
+---Opens the menu with every setting of ox_lib.
+---@param tab? 'appearance' | 'notifications' | 'layout' | 'keybinds' | 'commands' | 'language'
+function lib.openSettings(tab)
+    lib.setNuiFocus(false)
+    SendNUIMessage({
+        action = 'openSettings',
+        data = {
+            tab = tab,
+            theme = lib.getTheme(),
+            sound = settings.notification_audio,
+            position = settings.notification_position,
+            locale = settings.locale,
+            locales = userLocales and GlobalState['ox_lib:locales'] or nil,
+            keybinds = lib.getKeybinds(),
+        }
+    })
+
+    -- Only the server knows the commands. The menu does not wait for them.
+    CreateThread(function()
+        local ok, commands = pcall(lib.callback.await, 'ox_lib:getCommands', false)
+        if ok and commands then SendNUIMessage({ action = 'setCommands', data = commands }) end
+    end)
+end
+
+RegisterNUICallback('saveSettings', function(data, cb)
+    cb(1)
+
+    if type(data.sound) == 'boolean' then set('notification_audio', data.sound) end
+
+    if positions[data.position] then
+        set('notification_position', data.position)
+        lib.notify({ id = 'ox_lib:settings', title = locale('ui.settings.example'), type = 'success' })
     end
 
-    local input = lib.inputDialog(locale('settings'), inputSettings) --[[@as table?]]
-
-    if not input then return end
-
-    local notification_audio, notification_position, accent, language = input[1], input[2], input[3], input[4]
-
-    if userLocales and set('locale', language) then lib.setLocale(language) end
-
-    set('notification_position', notification_position)
-    set('notification_audio', notification_audio)
-    if accent then lib.setTheme({ accent = accent }) end
+    if userLocales and hasLocale(data.locale) and set('locale', data.locale) then lib.setLocale(data.locale) end
 end)
+
+RegisterNUICallback('closeSettings', function(_, cb)
+    cb(1)
+    lib.resetNuiFocus()
+end)
+
+RegisterCommand('ox_lib', function() lib.openSettings() end)
 
 return settings

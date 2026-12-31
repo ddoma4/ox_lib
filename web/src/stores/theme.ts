@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { contrastText, resolveColor } from "../utils/color";
 import type { Theme } from "../nui/schema";
 
-export const DEFAULT_THEME: Theme = { mode: "dark", accent: undefined, radius: 8, speed: 1 };
+export const DEFAULT_THEME: Theme = { accent: undefined, radius: 8, speed: 1 };
 export const DEFAULT_ACCENT = "#0485f7";
 
 interface ThemeStore {
@@ -28,8 +28,6 @@ export const useTheme = create<ThemeStore>((set) => ({
 function apply({ theme, serverAccent }: ThemeStore) {
   const root = document.documentElement;
   const accent = theme.accent ?? serverAccent;
-  root.classList.toggle("dark", theme.mode === "dark");
-  root.classList.toggle("light", theme.mode === "light");
   root.style.setProperty("--accent", accent);
   root.style.setProperty("--accent-foreground", contrastText(accent));
   root.style.setProperty("--radius", `${theme.radius / 16}rem`);

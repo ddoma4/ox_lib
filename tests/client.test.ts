@@ -167,16 +167,22 @@ test("theme is validated, saved and broadcast", async () => {
   expect(JSON.parse(g.kvp.get("ox_theme")).radius).toBe(16);
 });
 
-test("other resources hear about previews, saves and cancels", async () => {
+test("other resources hear about previews and saves", async () => {
   const heard: any[] = [];
   g.host.on("ox_lib:themeChanged", (t: any) => heard.push(t));
-  await g.callback("previewTheme", { mode: "light", radius: 99 });
-  expect(heard.at(-1)).toEqual({ mode: "light", radius: 16, speed: 1 });
-  expect(g.export("getTheme").mode).toBe("dark");
-  await g.callback("closeTheme");
-  expect(heard.at(-1).mode).toBe("dark");
-  await g.callback("saveTheme", { mode: "light" });
-  expect(heard.at(-1).mode).toBe("light");
+  await g.callback("previewTheme", { accent: "#ff0000", radius: 99 });
+  expect(heard.at(-1)).toEqual({ mode: "dark", accent: "#ff0000", radius: 16, speed: 1 });
+  expect(g.export("getTheme").radius).toBe(8);
+  await g.callback("saveTheme", { radius: 4 });
+  expect(heard.at(-1).radius).toBe(4);
+});
+
+test("a light theme from an older version becomes dark, also for other resources", async () => {
+  g = fakeFiveM("client", { GetResourceKvpString: (k: string) => (k === "ox_theme" ? '{"mode":"light","accent":"#12a594","radius":4,"speed":2}' : null) });
+  await tick();
+  const dark = { mode: "dark", accent: "#12a594", radius: 4, speed: 2 };
+  expect(g.export("getTheme")).toEqual(dark);
+  expect(JSON.parse(g.kvp.get("ox_theme"))).toEqual(dark);
 });
 
 test("corrupt saved theme falls back to defaults", async () => {
@@ -240,16 +246,45 @@ test("spatial sound: position, occlusion, end", async () => {
   expect(() => g.export("playSpatialSound", { file: "a.ogg" })).toThrow("coords or an entity");
 });
 
-test("settings dialog saves every value", async () => {
+test("one command opens every setting, and each one is saved", async () => {
+  for (const old of ["ox_theme", "ox_layout", "ox_keybinds"]) expect(g.commands.has(old)).toBe(false);
   g.commands.get("ox_lib")!(0, [], "");
   await tick();
-  expect(g.last("openDialog").rows.map((r: any) => r.label)).toContain("Theme colour");
-  await g.callback("inputData", [true, "bottom", "#12a594", "hu"]);
-  await tick();
+  const open = g.last("openSettings");
+  expect(open).toMatchObject({ theme: { mode: "dark" }, sound: false, position: "top-right", locale: "en" });
+  expect(open.keybinds.map((k: any) => k.name)).toContain("ox_lib-radial");
+  await g.callback("saveSettings", { sound: true });
+  await g.callback("saveSettings", { position: "bottom" });
+  expect(g.last("notify").position).toBe("bottom");
+  await g.callback("saveSettings", { locale: "hu" });
   expect([g.kvp.get("notification_position"), g.kvp.get("notification_audio"), g.kvp.get("locale")]).toEqual(["bottom", 1, "hu"]);
-  expect(g.last("setTheme").accent).toBe("#12a594");
-  expect(g.last("setLocale").language).toBe("Magyar");
-  expect(g.errors).toEqual([]);
+  expect(g.last("setLocale").ui.settings.title).toBe("Beállítások");
+  await g.callback("saveSettings", { position: "nowhere", locale: "../server", sound: "yes" });
+  expect([g.kvp.get("notification_position"), g.kvp.get("notification_audio"), g.kvp.get("locale")]).toEqual(["bottom", 1, "hu"]);
+});
+
+test("the old exports open the settings on their own tab", async () => {
+  g.export("openThemeSettings");
+  await tick();
+  expect(g.last("openSettings").tab).toBe("appearance");
+  g.export("openKeybinds");
+  await tick();
+  expect(g.last("openSettings").tab).toBe("keybinds");
+});
+
+test("the layout editor goes back to the settings only when it was opened from there", async () => {
+  g.export("editLayout");
+  await g.callback("saveLayout", { notify: { x: 0, y: 0 }, progress: { x: 1, y: 1 } });
+  await tick();
+  expect(g.last("openSettings")).toBeUndefined();
+  await g.callback("openLayout");
+  await g.callback("saveLayout", false);
+  await tick();
+  expect(g.last("openSettings").tab).toBe("layout");
+  await g.callback("resetLayout", "notify");
+  expect(g.export("getLayout")).toEqual({ progress: { x: 1, y: 1 } });
+  await g.callback("resetLayout", false);
+  expect(Object.keys(g.export("getLayout"))).toEqual([]);
 });
 
 const camera = (overrides = {}) => ({

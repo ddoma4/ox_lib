@@ -10,7 +10,7 @@ This is a rewrite of [overextended/ox](https://github.com/overextended/ox) 3.43.
 | --- | --- |
 | Notifications, progress bar and text UI<br>![Notifications, progress bar and text UI](.github/screenshots/feedback.jpg) | Radial menu<br>![Radial menu](.github/screenshots/radial.jpg) |
 | Context menu<br>![Context menu](.github/screenshots/context.jpg) | List menu<br>![List menu](.github/screenshots/list.jpg) |
-| Input dialog<br>![Input dialog](.github/screenshots/form.jpg) | Theme settings<br>![Theme settings](.github/screenshots/theme.jpg) |
+| Input dialog<br>![Input dialog](.github/screenshots/form.jpg) | Settings (`/ox_lib`)<br>![Settings](.github/screenshots/theme.jpg) |
 | Keybinds<br>![Keybinds](.github/screenshots/keybinds.jpg) | Skill check<br>![Skill check](.github/screenshots/skillcheck.jpg) |
 
 ## What's different
@@ -53,6 +53,8 @@ lib.removeDraw(logo)
 2. Unzip it into your server's resources folder, for example `resources/[standalone]/ox_lib`.
 3. Add `ensure ox_lib` to `server.cfg`, before any resource that uses it.
 4. Restart the server or run `restart ox_lib`.
+
+Players find every setting in one menu, with `/ox_lib` or F10: the theme, notifications, layout, keybinds, commands and language.
 
 The release zip contains the built runtime (`resource/`, `dist/`), the web UI (`web/build/`), and the Lua imports, modules and locales.
 

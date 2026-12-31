@@ -26,7 +26,6 @@ const point = z.object({ x: z.number(), y: z.number() });
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 
 export const themeSchema = object({
-  mode: z.enum(["dark", "light"]).catch("dark"),
   accent: opt(z.string().regex(/^#[0-9a-f]{6}$/i)).catch(undefined),
   radius: z.number().catch(8),
   speed: z.number().catch(1),
@@ -85,7 +84,7 @@ const draw = object({
 });
 
 export const events = {
-  setLocale: object({ language: opt(z.string()), ui: opt(object({ cancel: opt(z.string()), close: opt(z.string()), confirm: opt(z.string()), more: opt(z.string()) })) }),
+  setLocale: object({ language: opt(z.string()), ui: opt(object({ cancel: opt(z.string()), close: opt(z.string()), confirm: opt(z.string()), more: opt(z.string()), settings: opt(record(z.string())), position: opt(record(z.string())) })) }),
   setClipboard: text,
   setTheme: themeSchema,
   notify: object({
@@ -122,8 +121,12 @@ export const events = {
   skillCheckCancel: z.unknown(),
   syncState: object({ key: z.string(), value: any }),
   editLayout: layoutSchema,
-  openTheme: themeSchema,
-  openKeybinds: object({ keybinds: z.array(keybind), commands: z.array(command) }),
+  openSettings: object({
+    tab: opt(z.enum(["appearance", "notifications", "layout", "keybinds", "commands", "language"])), theme: themeSchema,
+    sound: z.boolean(), position: z.string(), locale: z.string(), locales: opt(z.array(object({ label: text, value: z.string() }))),
+    keybinds: z.array(keybind),
+  }),
+  setCommands: z.array(command),
   debugStats: z.union([z.literal(false), object({
     points: z.number(), nearby: z.number(), closest: opt(z.number()), memory: z.number(), fps: z.number(),
     resources: z.array(object({ name: z.string(), points: z.number(), memory: z.number() })),
@@ -152,6 +155,7 @@ export type MenuItem = z.output<typeof menuItem>;
 export type RadialItem = z.output<typeof radialItem>;
 export type Difficulty = z.output<typeof difficulty>;
 export type Keybind = z.output<typeof keybind>;
+export type Command = z.output<typeof command>;
 
 /** Requests to the game, with what each sends and returns. */
 export interface Callbacks {
@@ -176,9 +180,12 @@ export interface Callbacks {
   skillCheckOver: [boolean, number];
   saveTheme: [Theme | false, number];
   previewTheme: [Theme, number];
-  closeTheme: [undefined, number];
+  saveSettings: [{ sound?: boolean; position?: string; locale?: string }, number];
+  closeSettings: [undefined, number];
+  openLayout: [undefined, number];
   saveLayout: [Layout | false, number];
+  /** One element, or `false` for all of them. */
+  resetLayout: [keyof Layout | false, number];
   rebindKey: [{ id: string; key?: string }, { ok: boolean; keybinds: Keybind[] }];
-  closeKeybinds: [undefined, number];
   soundEnded: [string, number];
 }

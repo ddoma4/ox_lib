@@ -4,7 +4,7 @@ import { useTheme } from "../stores/theme";
 
 const keybinds: Keybind[] = [
   { id: "ox_lib:radial", name: "radial", resource: "ox_lib", category: "ox_lib", description: "Open radial menu", key: "Z", defaultKey: "Z", overridden: false },
-  { id: "ox_lib:keybinds", name: "keybinds", resource: "ox_lib", category: "ox_lib", description: "Open keybind menu", key: "F10", defaultKey: "F10", overridden: false },
+  { id: "ox_lib:keybinds", name: "keybinds", resource: "ox_lib", category: "ox_lib", description: "Open settings", key: "F10", defaultKey: "F10", overridden: false },
   { id: "garage:lock", name: "lock", resource: "garage", category: "Vehicle", description: "Lock or unlock vehicle", key: "L", defaultKey: "U", overridden: true },
   { id: "garage:engine", name: "engine", resource: "garage", category: "Vehicle", description: "Toggle engine", key: "L", defaultKey: "L", overridden: false },
 ];
@@ -130,9 +130,15 @@ export const examples: { group: string; items: { name: string; icon: Icon; run: 
   {
     group: "Player tools",
     items: [
-      { name: "Appearance", icon: "palette", run: () => debugData("openTheme", useTheme.getState().theme) },
+      {
+        name: "Settings", icon: "gear", run: () => { debugData("openSettings", {
+          theme: useTheme.getState().theme, sound: true, position: "top-right", locale: "en", keybinds,
+          locales: [{ label: "Deutsch", value: "de" }, { label: "English", value: "en" }, { label: "Español", value: "es" }, { label: "Français", value: "fr" }, { label: "Magyar", value: "hu" }],
+        });
+          debugData("setCommands", [{ name: "/me", help: "Describe what you are doing", resource: "chat", params: [{ name: "action" }] }, { name: "/ban", help: "Ban a player", resource: "admin", restricted: true, params: [{ name: "id" }, { name: "reason" }] }]);
+        },
+      },
       { name: "Edit layout", icon: "up-down-left-right", run: () => debugData("editLayout", {}) },
-      { name: "Keybinds", icon: "keyboard", run: () => debugData("openKeybinds", { keybinds, commands: [{ name: "/me", help: "Describe what you are doing", resource: "chat", params: [{ name: "action" }] }, { name: "/ban", help: "Ban a player", resource: "admin", restricted: true, params: [{ name: "id" }, { name: "reason" }] }] }) },
       { name: "Debug overlay", icon: "gauge-high", run: () => debugData("debugStats", { points: 42, nearby: 3, closest: 4.2, memory: 3150, fps: 118, resources: [{ name: "garage", points: 30, memory: 1800 }, { name: "shops", points: 12, memory: 1350 }], callbacks: [{ resource: "garage", name: "garage:getVehicles", duration: 48 }, { resource: "shops", name: "shops:buy", duration: 210 }, { resource: "bank", name: "bank:history", duration: 640 }], nui: { sent: 6, received: 2, bytes: 5400 } }) },
       { name: "Hide debug", icon: "eye-slash", run: () => debugData("debugStats", false) },
     ],
